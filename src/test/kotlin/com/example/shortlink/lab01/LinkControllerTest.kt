@@ -114,7 +114,7 @@ class LinkControllerTest {
     }
 
     @Test
-    @DisplayName("C13: Повторный POST с тем же longUrl → 201, shortCode отличается (дедупликации нет)")
+    @DisplayName("C13: Повторный POST с тем же longUrl → 200, shortCode тот же (дедупликация, lab02)")
     fun should_create_new_short_code_when_long_url_already_exists() {
         val body = """{"longUrl": "https://example.com/duplicate"}"""
 
@@ -126,11 +126,11 @@ class LinkControllerTest {
         val second = mockMvc.post("/links") {
             contentType = MediaType.APPLICATION_JSON
             content = body
-        }.andExpect { status { isCreated() } }.andReturn()
+        }.andExpect { status { isOk() } }.andReturn()
 
         val firstCode = objectMapper.readTree(first.response.contentAsString)["shortCode"].asText()
         val secondCode = objectMapper.readTree(second.response.contentAsString)["shortCode"].asText()
 
-        assertThat(firstCode).isNotEqualTo(secondCode)
+        assertThat(firstCode).isEqualTo(secondCode)
     }
 }

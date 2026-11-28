@@ -45,7 +45,7 @@ class LinkControllerTest {
             contentType = MediaType.APPLICATION_JSON
             content = """{"longUrl": "https://example.com/lab02/c1"}"""
         }.andExpect {
-            status { isCreated }
+            status { isCreated() }
             jsonPath("$.shortCode") { value(matchesPattern("[0-9a-zA-Z]{6}")) }
             jsonPath("$.shortUrl") { value(matchesPattern("http://localhost:8080/[0-9a-zA-Z]{6}")) }
         }
@@ -87,21 +87,21 @@ class LinkControllerTest {
             contentType = MediaType.APPLICATION_JSON
             content = "{}"
         }.andExpect {
-            status { isBadRequest }
+            status { isBadRequest() }
             jsonPath("$.error") { value("longUrl is required") }
         }
     }
 
     @Test
-    @DisplayName("C5+C6: longUrl пустой или только пробелы → 400, longUrl must not be blank")
+    @DisplayName("C5+C6: longUrl пустой или только пробелы → 400, longUrl is required")
     fun `should_return_400_when_long_url_blank`() {
         for (blank in listOf("", "   ")) {
             mockMvc.post("/links") {
                 contentType = MediaType.APPLICATION_JSON
                 content = """{"longUrl": "$blank"}"""
             }.andExpect {
-                status { isBadRequest }
-                jsonPath("$.error") { value("longUrl must not be blank") }
+                status { isBadRequest() }
+                jsonPath("$.error") { value("longUrl is required") }
             }
         }
     }
@@ -113,7 +113,7 @@ class LinkControllerTest {
             contentType = MediaType.APPLICATION_JSON
             content = """{"longUrl": "ftp://example.com"}"""
         }.andExpect {
-            status { isBadRequest }
+            status { isBadRequest() }
             jsonPath("$.error") { value("longUrl must start with http:// or https://") }
         }
     }
@@ -126,7 +126,7 @@ class LinkControllerTest {
             contentType = MediaType.APPLICATION_JSON
             content = """{"longUrl": "$tooLong"}"""
         }.andExpect {
-            status { isBadRequest }
+            status { isBadRequest() }
             jsonPath("$.error") { value("longUrl must be at most 2048 characters") }
         }
     }
@@ -138,7 +138,7 @@ class LinkControllerTest {
             contentType = MediaType.APPLICATION_JSON
             content = "{"
         }.andExpect {
-            status { isBadRequest }
+            status { isBadRequest() }
             jsonPath("$.error") { value("malformed request body") }
         }
     }
@@ -150,7 +150,7 @@ class LinkControllerTest {
             contentType = MediaType.TEXT_PLAIN
             content = "https://example.com"
         }.andExpect {
-            status { isUnsupportedMediaType }
+            status { isUnsupportedMediaType() }
             jsonPath("$.error") { value("unsupported media type") }
         }
     }

@@ -31,7 +31,7 @@ class RedirectControllerTest {
         val response = mockMvc.post("/links") {
             contentType = MediaType.APPLICATION_JSON
             content = """{"longUrl": "$longUrl"}"""
-        }.andExpect { status { isCreated } }.andReturn()
+        }.andExpect { status { isCreated() } }.andReturn()
         return objectMapper.readTree(response.response.contentAsString)["shortCode"].asText()
     }
 
@@ -42,7 +42,7 @@ class RedirectControllerTest {
         val code = createLinkAndGetCode(longUrl)
 
         mockMvc.get("/$code").andExpect {
-            status { isFound }
+            status { isFound() }
             header { string("Location", longUrl) }
         }
     }
@@ -51,7 +51,7 @@ class RedirectControllerTest {
     @DisplayName("C13: GET /{code} для несуществующего кода → 404")
     fun `should_return_404_when_code_not_found`() {
         mockMvc.get("/nonexistent").andExpect {
-            status { isNotFound }
+            status { isNotFound() }
             jsonPath("$.error") { value("short code not found") }
         }
     }
@@ -79,7 +79,7 @@ class RedirectControllerTest {
             .isNotEqualTo(toggled)
 
         mockMvc.get("/$toggled").andExpect {
-            status { isNotFound }
+            status { isNotFound() }
             jsonPath("$.error") { value("short code not found") }
         }
     }
@@ -88,7 +88,7 @@ class RedirectControllerTest {
     @DisplayName("C15: GET /{code} с не-Base62 символом → 404")
     fun `should_return_404_when_code_has_invalid_chars`() {
         mockMvc.get("/ab_cd").andExpect {
-            status { isNotFound }
+            status { isNotFound() }
             jsonPath("$.error") { value("short code not found") }
         }
     }
