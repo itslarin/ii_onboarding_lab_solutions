@@ -22,7 +22,7 @@
         <kotlin.version>2.0.20</kotlin.version>
         <!-- Тег лабы для запуска только её тестов: mvn test -Dtest.tags=lab01 -->
 		<!-- Если передать -Dtest.tags=lab01, Surefire запустит только тесты с @Tag("lab01").-->
-        <test.tags>lab01</test.tags>
+        <test.tags>lab02</test.tags>
     </properties>
 
     <dependencies>
