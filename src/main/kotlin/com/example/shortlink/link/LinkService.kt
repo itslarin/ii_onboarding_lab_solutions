@@ -15,18 +15,20 @@ class LinkService(
     private val log = LoggerFactory.getLogger(LinkService::class.java)
 
     /**
-     * Валидация longUrl в порядке контракта (детерминированные сообщения):
-     * null/blank -> схема -> длина.
+     * Сокращение URL: сначала валидация (детерминированные сообщения:
+     * null/blank -> схема -> длина), затем атомарная дедупликация.
+     * Невалидный URL никогда не попадает в хранилище и не дедуплицируется.
      */
-    fun create(longUrl: String?): LinkResponse {
+    fun shorten(longUrl: String?): CreateResult {
         validate(longUrl)
-        val link = generateUniqueLink(longUrl!!)
-        repository.save(link)
-        log.info("Created short link: {} -> {}", link.shortCode, link.longUrl)
-        return LinkResponse(
-            shortCode = link.shortCode,
-            shortUrl = "$BASE_URL/${link.shortCode}",
-        )
+        val result = repository.getOrCreate(longUrl!!, ::generateUniqueLink)
+        when (result) {
+            is CreateResult.Created ->
+                log.info("Created short link: {} -> {}", result.link.shortCode, result.link.longUrl)
+            is CreateResult.Existing ->
+                log.info("Deduplicated short link request: {} -> {}", result.link.shortCode, result.link.longUrl)
+        }
+        return result
     }
 
     /**

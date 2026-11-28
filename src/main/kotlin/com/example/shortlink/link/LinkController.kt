@@ -16,12 +16,22 @@ class LinkController(
 
     @PostMapping("/links")
     fun create(@RequestBody request: CreateLinkRequest): ResponseEntity<LinkResponse> {
-        val response = service.create(request.longUrl)
-        return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .header(HttpHeaders.LOCATION, "/${response.shortCode}")
-            .body(response)
+        val response = when (val result = service.shorten(request.longUrl)) {
+            is CreateResult.Created -> ResponseEntity
+                .status(HttpStatus.CREATED)
+                .header(HttpHeaders.LOCATION, "/${result.link.shortCode}")
+                .body(toResponse(result.link))
+            is CreateResult.Existing -> ResponseEntity
+                .status(HttpStatus.OK)
+                .body(toResponse(result.link))
+        }
+        return response
     }
+
+    private fun toResponse(link: Link) = LinkResponse(
+        shortCode = link.shortCode,
+        shortUrl = "${LinkService.BASE_URL}/${link.shortCode}",
+    )
 
     @GetMapping("/{code}")
     fun redirect(@PathVariable code: String): ResponseEntity<Any> {
