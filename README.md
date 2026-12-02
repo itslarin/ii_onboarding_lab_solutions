@@ -34,8 +34,8 @@ docs/labs/lab01.md.
 на основе постановки вы сформулируете proposal.
 
 ### 3. Запустите тесты лабы
-Тесты уже лежат в src/test/kotlin/lab01/ и изначально падают —
-это ожидаемо. Их «позеленение» и есть критерий приёмки лабы.
+Тесты вашей лабы лежат в `src/test/kotlin/lab01/` и отмечены `@Tag("lab01")`.
+Их «позеленение» и есть критерий приёмки лабы.
 
 ```bash
 # Только тесты текущей лабы
@@ -96,6 +96,60 @@ mvn clean package
 # Запуск локально
 mvn spring-boot:run
 ```
+
+# API (лаба 01)
+
+## POST /links — создать короткую ссылку
+
+```bash
+curl -i -X POST http://localhost:8080/links \
+  -H "Content-Type: application/json" \
+  -d '{"longUrl": "https://example.com/some/path"}'
+```
+
+`201 Created`, заголовок `Location: /{shortCode}`, тело:
+
+```json
+{ "shortCode": "aB3xY9", "shortUrl": "http://localhost:8080/aB3xY9" }
+```
+
+## GET /{code} — перейти по короткой ссылке
+
+```bash
+curl -i http://localhost:8080/aB3xY9
+```
+
+`302 Found` с `Location: <исходный longUrl>` и пустым телом.
+
+## Ошибки
+
+Все ошибки в едином формате `{"error": "..."}`:
+
+| Условие | Статус | `error` |
+|---|---|---|
+| `longUrl` отсутствует / null / пустой / пробелы | 400 | `longUrl is required` |
+| `longUrl` не `http://` или `https://` | 400 | `longUrl must start with http:// or https://` |
+| `longUrl` длиннее 2048 символов | 400 | `longUrl must be at most 2048 characters` |
+| Тело не валидный JSON | 400 | `malformed request body` |
+| `Content-Type` не `application/json` | 415 | `unsupported media type` |
+| Короткий код не найден (включая другой регистр и не-Base62) | 404 | `short code not found` |
+
+## Тесты
+
+```bash
+# Все тесты (включая тесты архитектурных правил)
+mvn test
+
+# Только тесты лабы 01
+mvn test -Dtest.tags=lab01
+```
+
+Тесты сценариев C1–C13 лежат в `src/test/kotlin/lab01/`; архитектурные
+правила (чистота домена, направление зависимостей, constructor injection)
+проверяет `src/test/kotlin/com/example/shortlink/architecture/HexagonalArchitectureTest.kt`.
+
+> Примечание: JDK 21+. Если `JAVA_HOME` указывает на другую версию, задайте
+> `JAVA_HOME` на путь к JDK 21 перед запуском Maven.
 
 # Ссылки
 Онбординг-хаб: ii_onboarding_hub

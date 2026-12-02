@@ -19,10 +19,7 @@
 
     <properties>
         <java.version>21</java.version>
-        <kotlin.version>2.0.20</kotlin.version>
-        <!-- Тег лабы для запуска только её тестов: mvn test -Dtest.tags=lab01 -->
-		<!-- Если передать -Dtest.tags=lab01, Surefire запустит только тесты с @Tag("lab01").-->
-        <test.tags>lab01</test.tags>
+        <kotlin.version>2.2.20</kotlin.version>
     </properties>
 
     <dependencies>
@@ -45,6 +42,17 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>1.4.1</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -79,9 +87,6 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <configuration>
-                    <groups>${test.tags}</groups>
-                </configuration>
             </plugin>
         </plugins>
     </build>
